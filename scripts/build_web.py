@@ -643,14 +643,25 @@ def static_guides() -> dict[str, str]:
                 text["description"].format(country=name),
                 article,
             )
+            # Each entry carries the guide's opening paragraph, so the list says something of
+            # its own and search engines do not fold it into another page as a duplicate.
+            intro = next((b for b in guide["blocks"] if b.get("type") == "p"), None)
+            summary = _block_html(intro, language) if intro else ""
             links.append(
-                f'<li><a href="{COUNTRIES[language][country][1]}/">{html.escape(title)}</a></li>'
+                f'<li><a href="{COUNTRIES[language][country][1]}/">{html.escape(title)}</a>'
+                f"{summary}</li>"
             )
+        to_hub_app = "../../" if language == "en" else "../"
         hub = f"""    <article class="document guide">
       <h1>{text["hub_title"]}</h1>
       <p>{text["hub_lead"]}</p>
       <ul>{"".join(links)}</ul>
-    </article>"""
+    </article>
+    <section class="cta">
+      <h2>{text["cta_title"]}</h2>
+      <p>{text["cta"]}</p>
+      <p><a class="button" href="{to_hub_app}">{text["cta_link"]}</a></p>
+    </section>"""
         pages[guide_path(language) + "index.html"] = _page(
             language, guide_path(language), text["hub_title"], text["hub_description"], hub
         )
